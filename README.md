@@ -1,5 +1,7 @@
 # Sistema de Impressão Automática via Telegram + Impressora Térmica
 
+Uma solução simples para receber pedidos pelo Telegram e imprimir automaticamente em uma impressora térmica no Windows.
+
 ## O que faz
 Envie uma mensagem para o seu bot do Telegram e o computador recebe automaticamente e imprime na impressora térmica.
 
