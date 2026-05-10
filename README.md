@@ -70,13 +70,3 @@ O bot irá receber a mensagem, criar o arquivo em `pedidos/` e não tentará imp
 6. Marque a tarefa para rodar com maior privilégio, se necessário.
 
 > O token deve estar definido como variável de ambiente do usuário ou do sistema antes de iniciar a tarefa.
-
-## Dicas de melhoria
-- adicionar layout bonito
-- nome do cliente separado
-- horário automático (já incluso)
-- corte de papel adicional
-- som de novo pedido
-- várias impressoras
-- separar pedidos por setor
-- impressão estilo iFood
