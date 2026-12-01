@@ -34,23 +34,10 @@ Envie uma mensagem para o seu bot do Telegram e o computador recebe automaticame
    setx TELEGRAM_BOT_TOKEN "SEU_TOKEN_AQUI"
    ```
 
-6. Libere quem pode imprimir (obrigatório). Rode o bot uma vez, mande `/meuid` para ele no Telegram e copie o número. Depois defina a variável `TELEGRAM_ALLOWED_IDS` com um ou mais IDs separados por vírgula:
-
-   ```powershell
-   setx TELEGRAM_ALLOWED_IDS "123456789"
-   ```
-
-   Sem essa lista, o bot não imprime nada. Mensagens de contas fora da lista são recusadas e só o ID de quem tentou aparece no log.
-
-7. Execute:
+6. Execute:
    ```powershell
    python impressora.py
    ```
-
-### Testes automáticos
-```powershell
-python -m unittest -v
-```
 
 ### Teste sem impressora
 Você pode testar mesmo sem impressora usando o modo de teste:
@@ -59,7 +46,7 @@ python impressora.py --test
 ```
 O bot irá receber a mensagem, criar o arquivo em `pedidos/` e não tentará imprimir.
 
-8. Envie uma mensagem para o bot no Telegram.
+7. Envie uma mensagem para o bot no Telegram.
 
 ## Como usar
 - Abra o bot no Telegram

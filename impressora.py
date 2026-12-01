@@ -6,9 +6,6 @@ from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-# IDs do Telegram autorizados a imprimir, separados por vírgula (ex.: "123456789,987654321").
-# Vazio = ninguém imprime. Use /meuid no bot para descobrir o seu ID.
-ALLOWED_IDS_ENV = "TELEGRAM_ALLOWED_IDS"
 ORDER_FOLDER = "pedidos"
 OUTPUT_FILENAME_TEMPLATE = "pedido_{timestamp}.txt"
 TEST_MODE = False
@@ -27,39 +24,6 @@ HELP_MESSAGE = (
     "3. O programa no PC recebe a mensagem, salva em um arquivo e manda imprimir.\n"
     "4. Mantenha o computador ligado e o bot em execução."
 )
-
-
-def parse_allowed_ids(raw: str) -> set[int]:
-    """Lê a lista de IDs autorizados. Ignora espaços e entradas que não são números."""
-    ids: set[int] = set()
-    for part in raw.split(","):
-        part = part.strip()
-        if part.lstrip("-").isdigit():
-            ids.add(int(part))
-    return ids
-
-
-ALLOWED_IDS: set[int] = parse_allowed_ids(os.getenv(ALLOWED_IDS_ENV, ""))
-
-NOT_ALLOWED_MESSAGE = (
-    "Este bot é privado e só imprime pedidos de contas autorizadas.\n"
-    "Envie /meuid e passe o número para o responsável liberar o seu acesso."
-)
-
-
-def is_allowed(user_id: int | None, allowed: set[int]) -> bool:
-    return user_id is not None and user_id in allowed
-
-
-async def ensure_allowed(update: Update) -> bool:
-    """Bloqueia quem não está na lista. Registra só o ID (nunca o conteúdo da mensagem)."""
-    user = update.effective_user
-    if is_allowed(user.id if user else None, ALLOWED_IDS):
-        return True
-    print(f"[{datetime.now():%d/%m/%Y %H:%M:%S}] Bloqueado: mensagem de ID não autorizado {user.id if user else '?'}")
-    if update.message:
-        await update.message.reply_text(NOT_ALLOWED_MESSAGE)
-    return False
 
 
 def parse_full_message(mensagem: str) -> tuple[str, str, str]:
@@ -137,19 +101,8 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     await update.message.reply_text(HELP_MESSAGE)
 
 
-async def myid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Mostra o ID da conta, para o responsável colocar em TELEGRAM_ALLOWED_IDS."""
-    user = update.effective_user
-    if update.message and user:
-        await update.message.reply_text(f"Seu ID do Telegram é: {user.id}")
-
-
 async def receber(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not update.message:
-        return
-    if not await ensure_allowed(update):
-        return
-    if not update.message.text:
+    if not update.message or not update.message.text:
         await update.message.reply_text(
             "Por favor, envie apenas texto. Eu consigo imprimir pedidos escritos no Telegram."
         )
@@ -187,8 +140,6 @@ async def receber(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def unknown_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not await ensure_allowed(update):
-        return
     if update.message:
         await update.message.reply_text(
             "Desculpe, eu só posso imprimir mensagens de texto."
@@ -212,19 +163,9 @@ def main() -> None:
         print("ERRO: defina a variável de ambiente TELEGRAM_BOT_TOKEN com o token do BotFather")
         return
 
-    if not ALLOWED_IDS:
-        print(
-            f"AVISO: {ALLOWED_IDS_ENV} está vazio, então nenhum pedido será impresso.\n"
-            "Mande /meuid para o bot, copie o número e defina, por exemplo:\n"
-            f'  setx {ALLOWED_IDS_ENV} "123456789"'
-        )
-    else:
-        print(f"Contas autorizadas: {len(ALLOWED_IDS)}")
-
     app = ApplicationBuilder().token(token).build()
     app.add_handler(CommandHandler("start", start_command))
     app.add_handler(CommandHandler("help", help_command))
-    app.add_handler(CommandHandler("meuid", myid_command))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, receber))
     app.add_handler(MessageHandler(filters.ALL, unknown_message))
 
